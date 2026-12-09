@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUJUR ITU HEBAT! - MPI Pendidikan Antikorupsi Kelas II SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Sangat ramah anak & bulat) dan Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara & musik ceria tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti untuk perayaan -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #bae6fd 0%, #e0f2fe 50%, #fef08a 100%);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Animasi Karakter & Elemen Kartun */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-bounce-slow { animation: bounce-slow 2.5s ease-in-out infinite; }
+        .animate-wiggle { animation: wiggle 2s ease-in-out infinite; }
+        .page-transition { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Tombol 3D Gaya Game Anak */
+        .btn-kid {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-kid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-kid:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Latar Awan Dekoratif */
+        .cloud {
+            background: #ffffff;
+            border-radius: 100px;
+            position: absolute;
+            opacity: 0.7;
+            z-index: 0;
+        }
+
+        /* Custom Scrollbar ramah anak */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 relative">
+
+    <!-- Dekorasi Latar Belakang Sekolah & Awan -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="cloud w-40 h-14 top-10 left-10 animate-float"></div>
+        <div class="cloud w-56 h-16 top-20 right-16 animate-float" style="animation-delay: 1s;"></div>
+        <div class="cloud w-36 h-12 bottom-24 left-1/4 animate-float" style="animation-delay: 1.5s;"></div>
+        <!-- Bukit Hijau Bawah -->
+        <div class="absolute bottom-0 left-0 right-0 h-24 bg-emerald-400 rounded-t-[50%] scale-x-125 opacity-60"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-16 bg-emerald-500 rounded-t-[40%] scale-x-110 opacity-80"></div>
+    </div>
+
+    <!-- HEADER NAVIGASI (Muncul setelah masuk Menu Utama) -->
+    <header id="app-header" class="hidden relative z-20 bg-white/90 backdrop-blur-md border-b-4 border-sky-300 px-4 py-3 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <button onclick="navigateTo('menu')" class="btn-kid bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-4 py-2 rounded-2xl flex items-center gap-2 text-lg border-2 border-amber-500">
+                    <span class="text-2xl">🏠</span> <span>MENU UTAMA</span>
+                </button>
+                <div class="hidden sm:block bg-sky-100 px-4 py-1.5 rounded-2xl border-2 border-sky-300">
+                    <span class="text-sky-800 font-bold text-base">👧👦 Halo, <span id="header-student-name" class="text-orange-600">Siswa</span> (<span id="header-student-class">Kelas 2</span>)</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Tombol Ulangi Narasi Suara -->
+                <button onclick="repeatNarration()" title="Dengarkan Suara Pemandu" class="btn-kid bg-purple-400 hover:bg-purple-500 text-white font-bold px-4 py-2 rounded-2xl flex items-center gap-1 border-2 border-purple-500">
+                    <span class="text-xl">🔊</span> <span class="hidden md:inline">Dengar Suara</span>
+                </button>
+                <!-- Tombol Pintasan Pengaturan Suara -->
+                <button onclick="navigateTo('settings')" class="btn-kid bg-sky-400 hover:bg-sky-500 text-white font-bold p-2.5 rounded-2xl border-2 border-sky-500 text-xl">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA DINAMIS -->
+    <main id="main-container" class="relative z-10 flex-grow flex items-center justify-center p-4 md:p-6">
+        <!-- Konten dirender melalui JavaScript -->
+    </main>
+
+    <!-- NOTIFIKASI TOAST RAMAH ANAK (Pengganti alert) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
+        <div id="toast-content" class="bg-white border-4 border-amber-400 text-slate-800 px-6 py-4 rounded-3xl shadow-2xl flex items-center gap-3 text-xl font-bold">
+            <span id="toast-icon" class="text-3xl">🌟</span>
+            <span id="toast-text">Pesan</span>
+        </div>
+    </div>
+
+    <!-- FOOTER IDENTITAS -->
+    <footer class="relative z-10 text-center py-2 px-4 text-slate-700 font-semibold text-sm bg-white/60 backdrop-blur-sm">
+        Pendidikan Antikorupsi Kelas II SD (Fase A) • Oleh: <span class="text-sky-700 font-bold">Hayani, S.Pd.</span> - UPTD SDN 1 Bulok
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. STATE & KONFIGURASI APLIKASI
+           ========================================================================= */
+        const appState = {
+            currentPage: 'splash', // splash, login, menu, materi, simulasi, praktikum, game, lkpd, evaluasi, pengembang, settings
+            studentName: '',
+            studentClass: 'Kelas II A',
+            soundEnabled: true,
+            bgmEnabled: true,
+            voiceEnabled: true,
+            currentNarration: '',
+            // State Sub-Halaman
+            materiStep: 0,
+            simulasiStep: 0,
+            simulasiChoice: null,
+            praktikumIndex: 0,
+            praktikumScore: 0,
+            lkpdAnswers: {},
+            evalIndex: 0,
+            evalScore: 0,
+            evalFinished: false,
+            evalAnswers: []
+        };
+
+        /* =========================================================================
+           2. SISTEM AUDIO, EFEK SUARA (TONE.JS) & NARASI BAHASA INDONESIA (TTS)
+           ========================================================================= */
+        let bgmLoop = null;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.5 }
+                }).toDestination();
+                synth.volume.value = -10;
+            }
+        }
+
+        function playSFX(type) {
+            if (!appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E4", "Eb4"], "8n", now);
+                } else if (type === 'fanfare') {
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.15);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.3);
+                    synth.triggerAttackRelease(["C6", "E6"], "4n", now + 0.45);
+                }
+            } catch (e) { console.log("Audio tunggu interaksi"); }
+        }
+
+        function startBGM() {
+            if (!appState.bgmEnabled || !appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (bgmLoop) return;
+                const melody = ["C4", "E4", "G4", "E4", "F4", "A4", "G4", "E4", "D4", "F4", "E4", "C4"];
+                let step = 0;
+                const bgmSynth = new Tone.Synth({
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.2, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                bgmSynth.volume.value = -22;
+
+                bgmLoop = new Tone.Loop((time) => {
+                    if (appState.bgmEnabled && appState.soundEnabled) {
+                        bgmSynth.triggerAttackRelease(melody[step % melody.length], "8n", time);
+                        step++;
+                    }
+                }, "4n").start(0);
+                Tone.Transport.start();
+            } catch (e) {}
+        }
+
+        // Fungsi Text-to-Speech Bahasa Indonesia
+        function speak(text) {
+            appState.currentNarration = text;
+            if (!appState.voiceEnabled || !appState.soundEnabled) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.95; // Sedikit lebih lambat agar jelas untuk anak kelas 2 SD
+                utterance.pitch = 1.15; // Nada ramah & ceria
+                
+                // Cari suara Bahasa Indonesia jika tersedia
+                const voices = window.speechSynthesis.getVoices();
+                const idVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID'));
+                if (idVoice) utterance.voice = idVoice;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function repeatNarration() {
+            playSFX('click');
+            if (appState.currentNarration) {
+                speak(appState.currentNarration);
+            }
+        }
+
+        // Notifikasi ramah anak
+        function showToast(text, icon = '🌟') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').innerText = text;
+            document.getElementById('toast-icon').innerText = icon;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        /* =========================================================================
+           3. ASET ILUSTRASI KARTUN SVG RAMAH ANAK
+           ========================================================================= */
+        const SVG_CHARACTER_GUIDE = `
+        <svg viewBox="0 0 220 240" class="w-40 h-44 md:w-48 md:h-52 mx-auto animate-float drop-shadow-lg">
+            <!-- Rambut Belakang -->
+            <circle cx="110" cy="85" r="52" fill="#334155"/>
+            <!-- Badan Seragam Merah Putih SD -->
+            <path d="M60 155 C60 135, 160 135, 160 155 L170 225 L50 225 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+            <!-- Celana/Rok Merah SD -->
+            <rect x="55" y="195" width="110" height="35" rx="8" fill="#ef4444"/>
+            <!-- Dasi Merah SD -->
+            <polygon points="110,142 102,155 110,185 118,155" fill="#dc2626"/>
+            <polygon points="95,138 110,150 125,138" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+            <!-- Kepala -->
+            <circle cx="110" cy="90" r="45" fill="#fed7aa"/>
+            <!-- Poni Rambut -->
+            <path d="M65 85 C65 45, 155 45, 155 85 C140 65, 125 75, 110 62 C95 75, 80 65, 65 85 Z" fill="#1e293b"/>
+            <!-- Mata Ceria -->
+            <circle cx="94" cy="90" r="6" fill="#1e293b"/>
+            <circle cx="96" cy="88" r="2" fill="#ffffff"/>
+            <circle cx="126" cy="90" r="6" fill="#1e293b"/>
+            <circle cx="128" cy="88" r="2" fill="#ffffff"/>
+            <!-- Pipi Merona -->
+            <ellipse cx="83" cy="102" rx="7" ry="4" fill="#fca5a5" opacity="0.8"/>
+            <ellipse cx="137" cy="102" rx="7" ry="4" fill="#fca5a5" opacity="0.8"/>
+            <!-- Senyum Lebar -->
+            <path d="M96 108 Q110 122 124 108" fill="none" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+            <!-- Tangan Melambai -->
+            <path d="M62 155 Q30 130 42 105" fill="none" stroke="#fed7aa" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="42" cy="102" r="9" fill="#fed7aa"/>
+            <!-- Tangan Kanan -->
+            <path d="M158 155 Q180 175 172 195" fill="none" stroke="#fed7aa" stroke-width="14" stroke-linecap="round"/>
+            <!-- Bintang Kejujuran di Dada -->
+            <text x="128" y="172" font-size="18">⭐</text>
+        </svg>`;
+
+        /* =========================================================================
+           4. DATA KONTEN PEMBELAJARAN (MATERI, SIMULASI, PRAKTIKUM, LKPD, EVALUASI)
+           ========================================================================= */
+        const MATERI_SLIDES = [
+            {
+                title: "1. Apa Itu Jujur?",
+                badge: "Pengertian Jujur",
+                color: "bg-sky-100 border-sky-400",
+                icon: "🌟",
+                illustration: "👧🗣️💬",
+                text: "Jujur adalah berkata dan bertindak sesuai kenyataan. Anak jujur tidak berbohong dan berani mengatakan yang sebenarnya.",
+                narration: "Apa itu jujur? Jujur adalah berkata dan bertindak sesuai kenyataan. Anak jujur tidak berbohong dan berani mengatakan yang sebenarnya."
+            },
+            {
+                title: "2. Contoh Perilaku Jujur",
+                badge: "Perbuatan Terpuji",
+                color: "bg-emerald-100 border-emerald-400",
+                icon: "✅",
+                illustration: "🏫🤝💖",
+                list: [
+                    { icon: "👛", text: "Mengembalikan barang yang ditemukan." },
+                    { icon: "🙋‍♂️", text: "Mengakui kesalahan dengan berani." },
+                    { icon: "📝", text: "Tidak menyontek saat ulangan." },
+                    { icon: "👨‍👩‍👧", text: "Berkata benar kepada orang tua dan guru." },
+                    { icon: "✏️", text: "Mengembalikan barang milik teman." }
+                ],
+                narration: "Contoh perilaku jujur antara lain: Mengembalikan barang yang ditemukan, mengakui kesalahan, tidak menyontek, berkata benar kepada orang tua dan guru, serta mengembalikan barang milik teman."
+            },
+            {
+                title: "3. Contoh Perilaku Tidak Jujur",
+                badge: "Harus Dihindari!",
+                color: "bg-rose-100 border-rose-400",
+                icon: "❌",
+                illustration: "🙅‍♂️🚫🤥",
+                list: [
+                    { icon: "🤥", text: "Berbohong kepada guru atau orang tua." },
+                    { icon: "👀", text: "Menyontek pekerjaan teman." },
+                    { icon: "🎒", text: "Mengambil barang teman tanpa izin." },
+                    { icon: "🙈", text: "Menyembunyikan kesalahan yang diperbuat." }
+                ],
+                narration: "Contoh perilaku tidak jujur yang harus kita hindari adalah: Berbohong, menyontek, mengambil barang teman tanpa izin, dan menyembunyikan kesalahan."
+            },
+            {
+                title: "4. Manfaat Bersikap Jujur",
+                badge: "Hebatnya Anak Jujur",
+                color: "bg-amber-100 border-amber-400",
+                icon: "🏆",
+                illustration: "🥰🌈🎉",
+                list: [
+                    { icon: "🤝", text: "Dipercaya oleh orang lain, guru, dan orang tua." },
+                    { icon: "👫", text: "Memiliki banyak teman yang baik." },
+                    { icon: "😌", text: "Hati menjadi tenang dan tidak takut." },
+                    { icon: "❤️", text: "Disayang orang tua, guru, dan teman-teman." }
+                ],
+                narration: "Manfaat bersikap jujur sangat banyak! Kita akan dipercaya orang lain, memiliki banyak teman, hati menjadi tenang, dan disayang orang tua serta guru."
+            }
+        ];
+
+        const SIMULASI_SCENES = [
+            {
+                title: "Kisah Pensil Warna di Kelas",
+                bg: "bg-sky-50",
+                sceneIcon: "🏫✏️",
+                story: "Saat jam istirahat, Bima melihat sebuah pensil warna bagus terjatuh di bawah meja Rani. Tidak ada orang lain di dalam kelas.",
+                question: "Apa yang sebaiknya Bima lakukan?",
+                narration: "Saat jam istirahat, Bima melihat pensil warna bagus terjatuh di bawah meja Rani. Tidak ada orang lain di kelas. Apa yang sebaiknya Bima lakukan?",
+                options: [
+                    {
+                        text: "Mengambil dan menyimpannya di tas sendiri.",
+                        isGood: false,
+                        feedback: "Wah, kurang tepat! Mengambil barang milik teman tanpa izin adalah sikap tidak jujur. Ayo coba pilih sikap yang jujur!",
+                        icon: "🎒"
+                    },
+                    {
+                        text: "Mengembalikannya kepada Rani atau menyerahkan ke Ibu Guru.",
+                        isGood: true,
+                        feedback: "Hebat sekali! Bima mengembalikan pensil warna kepada Rani. Rani sangat senang dan berterima kasih kepada Bima!",
+                        icon: "🤝"
+                    }
+                ]
+            },
+            {
+                title: "Vas Bunga Ibu Pecah",
+                bg: "bg-amber-50",
+                sceneIcon: "🏠🏺",
+                story: "Siti sedang bermain bola di ruang tamu. Tidak sengaja, bola mengenai vas bunga kesayangan Ibu hingga pecah.",
+                question: "Bagaimana sikap Siti yang jujur?",
+                narration: "Siti sedang bermain bola di ruang tamu. Tidak sengaja, bola mengenai vas bunga kesayangan Ibu hingga pecah. Bagaimana sikap Siti yang jujur?",
+                options: [
+                    {
+                        text: "Berani mengakui kesalahan dan meminta maaf kepada Ibu.",
+                        isGood: true,
+                        feedback: "Luar biasa! Ibu memuji keberanian Siti karena berkata jujur dan mau meminta maaf.",
+                        icon: "💖"
+                    },
+                    {
+                        text: "Berpura-pura tidak tahu dan menyalahkan adik.",
+                        isGood: false,
+                        feedback: "Jangan begitu ya! Menyembunyikan kesalahan dan menyalahkan orang lain itu tidak jujur.",
+                        icon: "🙈"
+                    }
+                ]
+            }
+        ];
+
+        const PRAKTIKUM_ITEMS = [
+            {
+                situation: "Edo menemukan uang Rp 5.000 di halaman sekolah, lalu memberikannya kepada Ibu Guru.",
+                icon: "💵🏫",
+                isJujur: true,
+                explain: "Betul! Mengembalikan barang atau uang yang ditemukan adalah perilaku JUJUR."
+            },
+            {
+                situation: "Lani melirik buku catatan teman saat sedang mengerjakan ulangan Matematika.",
+                icon: "👀📖",
+                isJujur: false,
+                explain: "Tepat! Menyontek saat ulangan adalah perilaku TIDAK JUJUR."
+            },
+            {
+                situation: "Udin berkata jujur kepada Ayah bahwa ia lupa mengerjakan PR.",
+                icon: "👦🗣️",
+                isJujur: true,
+                explain: "Hebat! Berkata benar kepada orang tua adalah perilaku JUJUR."
+            },
+            {
+                situation: "Dayu mengambil penghapus milik teman tanpa meminta izin terlebih dahulu.",
+                icon: "🤏🧽",
+                isJujur: false,
+                explain: "Benar! Mengambil barang teman tanpa izin adalah perilaku TIDAK JUJUR."
+            },
+            {
+                situation: "Beni mengembalikan kembalian uang belanja warung kepada Ibu seluruhnya.",
+                icon: "🪙🛒",
+                isJujur: true,
+                explain: "Mantap! Mengembalikan uang kembalian sesuai kenyataan adalah perilaku JUJUR."
+            }
+        ];
+
+        const EVALUASI_QUESTIONS = [
+            {
+                q: "Jujur artinya berkata dan bertindak sesuai dengan ....",
+                options: ["Kenyataan", "Keinginan", "Khayalan"],
+                answer: 0
+            },
+            {
+                q: "Saat ulangan di kelas, anak yang jujur tidak akan ....",
+                options: ["Berdoa", "Menyontek", "Membaca soal"],
+                answer: 1
+            },
+            {
+                q: "Jika kita menemukan penghapus teman yang jatuh di kelas, sebaiknya kita ....",
+                options: ["Menyembunyikannya", "Membawanya pulang", "Mengembalikannya"],
+                answer: 2
+            },
+            {
+                q: "Salah satu manfaat bersikap jujur adalah ....",
+                options: ["Dijauhi teman", "Dipercaya orang lain", "Hati menjadi gelisah"],
+                answer: 1
+            },
+            {
+                q: "Jika tidak sengaja memecahkan gelas di rumah, sikap anak hebat adalah ....",
+                options: ["Mengakui kesalahan dan minta maaf", "Bersembunyi di kamar", "Menyalahkan kucing"],
+                answer: 0
+            }
+        ];
+
+        /* =========================================================================
+           5. NAVIGASI & RENDER HALAMAN
+           ========================================================================= */
+        function navigateTo(page) {
+            playSFX('click');
+            appState.currentPage = page;
+            const header = document.getElementById('app-header');
+            
+            if (page === 'splash' || page === 'login') {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                document.getElementById('header-student-name').innerText = appState.studentName || 'Anak Hebat';
+                document.getElementById('header-student-class').innerText = appState.studentClass;
+            }
+
+            // Reset sub-state jika perlu
+            if (page === 'materi') appState.materiStep = 0;
+            if (page === 'simulasi') { appState.simulasiStep = 0; appState.simulasiChoice = null; }
+            if (page === 'praktikum') { appState.praktikumIndex = 0; appState.praktikumScore = 0; }
+            if (page === 'evaluasi') { appState.evalIndex = 0; appState.evalScore = 0; appState.evalFinished = false; appState.evalAnswers = []; }
+
+            renderPage();
+        }
+
+        function renderPage() {
+            const container = document.getElementById('main-container');
+            stopGameLoop(); // Hentikan game jika keluar dari halaman game
+
+            switch (appState.currentPage) {
+                case 'splash': renderSplash(container); break;
+                case 'login': renderLogin(container); break;
+                case 'menu': renderMenu(container); break;
+                case 'materi': renderMateri(container); break;
+                case 'simulasi': renderSimulasi(container); break;
+                case 'praktikum': renderPraktikum(container); break;
+                case 'game': renderGame(container); break;
+                case 'lkpd': renderLKPD(container); break;
+                case 'evaluasi': renderEvaluasi(container); break;
+                case 'pengembang': renderPengembang(container); break;
+                case 'settings': renderSettings(container); break;
+            }
+        }
+
+        /* --- C. HALAMAN PEMBUKA --- */
+        function renderSplash(container) {
+            container.innerHTML = `
+                <div class="page-transition max-w-4xl w-full bg-white/95 backdrop-blur-md rounded-[2.5rem] border-8 border-sky-400 shadow-2xl p-6 md:p-10 text-center relative overflow-hidden">
+                    <!-- Hiasan Pita Atas -->
+                    <div class="inline-block bg-amber-300 text-amber-950 font-extrabold px-5 py-1.5 rounded-full text-sm md:text-base mb-4 border-2 border-amber-500 shadow-sm">
+                        📚 Pendidikan Antikorupsi • Kelas II SD (Fase A)
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-sky-600 drop-shadow-sm tracking-wide mb-2">
+                        JUJUR ITU HEBAT!
+                    </h1>
+                    <p class="text-xl sm:text-2xl md:text-3xl font-bold text-orange-500 mb-6">
+                        ✨ Aku Anak Jujur, Aku Anak Hebat. ✨
+                    </p>
+
+                    <!-- Ilustrasi Karakter Anak SD Ceria -->
+                    <div class="my-4 relative">
+                        ${SVG_CHARACTER_GUIDE}
+                    </div>
+
+                    <!-- Tombol Mulai Belajar -->
+                    <div class="my-6">
+                        <button onclick="handleStartLearning()" class="btn-kid animate-bounce-slow bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-500 hover:to-green-600 text-white text-2xl md:text-3xl font-extrabold px-10 py-5 rounded-full border-4 border-green-700 inline-flex items-center gap-3">
+                            <span>🚀</span> MULAI BELAJAR
+                        </button>
+                    </div>
+
+                    <!-- Identitas Pengembang -->
+                    <div class="mt-6 pt-4 border-t-2 border-dashed border-sky-200 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-slate-600 font-bold text-base md:text-lg">
+                        <span>👩‍🏫 Pengembang: <strong class="text-sky-700">Hayani, S.Pd.</strong></span>
+                        <span>🏫 Instansi: <strong class="text-emerald-700">UPTD SDN 1 Bulok</strong></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleStartLearning() {
+            initAudio();
+            startBGM();
+            playSFX('fanfare');
+            const welcomeText = "Halo anak-anak hebat! Selamat datang di petualangan kejujuran. Hari ini kita akan belajar menjadi anak yang jujur. Ayo mulai!";
+            speak(welcomeText);
+            navigateTo('login');
+        }
+
+        /* --- HALAMAN PENGISIAN NAMA SISWA & KELAS --- */
+        function renderLogin(container) {
+            container.innerHTML = `
+                <div class="page-transition max-w-xl w-full bg-white rounded-[2.5rem] border-8 border-amber-400 shadow-2xl p-6 md:p-10 text-center">
+                    <div class="text-6xl mb-3 animate-wiggle">🎒</div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-sky-600 mb-2">Kenalan Dulu Yuk!</h2>
+                    <p class="text-lg text-slate-600 font-semibold mb-6">Tuliskan nama lengkap dan kelasmu sebelum berpetualang.</p>
+
+                    <div class="space-y-5 text-left">
+                        <div>
+                            <label class="block text-xl font-bold text-slate-700 mb-2">✏️ Nama Kamu:</label>
+                            <input type="text" id="input-name" value="${appState.studentName}" placeholder="Contoh: Budi Santoso" 
+                                class="w-full text-xl font-bold px-5 py-4 rounded-2xl border-4 border-sky-300 focus:border-sky-500 focus:outline-none bg-sky-50 text-slate-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-xl font-bold text-slate-700 mb-2">🏫 Kelas:</label>
+                            <select id="input-class" class="w-full text-xl font-bold px-5 py-4 rounded-2xl border-4 border-emerald-300 focus:border-emerald-500 focus:outline-none bg-emerald-50 text-slate-800">
+                                <option value="Kelas II A">Kelas II A</option>
+                                <option value="Kelas II B">Kelas II B</option>
+                                <option value="Kelas II C">Kelas II C</option>
+                                <option value="Kelas II">Kelas II</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="submitLogin()" class="btn-kid mt-8 w-full bg-orange-400 hover:bg-orange-500 text-white text-2xl font-extrabold py-4 rounded-2xl border-4 border-orange-600">
+                        MASUK KE MENU UTAMA ➡️
+                    </button>
+                </div>
+            `;
+        }
+
+        function submitLogin() {
+            const nameInput = document.getElementById('input-name').value.trim();
+            const classInput = document.getElementById('input-class').value;
+            if (!nameInput) {
+                playSFX('wrong');
+                showToast("Ayo tulis namamu dulu ya!", "😊");
+                speak("Ayo tulis namamu dulu ya!");
+                return;
+            }
+            appState.studentName = nameInput;
+            appState.studentClass = classInput;
+            playSFX('correct');
+            speak(`Halo ${nameInput}! Selamat datang di Menu Utama. Silakan pilih tombol belajar yang kamu suka!`);
+            navigateTo('menu');
+        }
+
+        /* --- D. MENU UTAMA (8 TOMBOL BERGAMBAR) --- */
+        function renderMenu(container) {
+            const menus = [
+                { id: 'materi', title: 'MATERI', sub: 'Mengenal Kejujuran', icon: '📖', color: 'from-sky-400 to-blue-500 border-blue-700' },
+                { id: 'simulasi', title: 'SIMULASI', sub: 'Cerita Interaktif', icon: '🎭', color: 'from-emerald-400 to-green-500 border-green-700' },
+                { id: 'praktikum', title: 'PRAKTIKUM', sub: 'Pilihan Sikap Jujur', icon: '⚖️', color: 'from-amber-400 to-yellow-500 border-yellow-700 text-amber-950' },
+                { id: 'game', title: 'GAME', sub: 'Tangkap Bintang Jujur', icon: '🎮', color: 'from-orange-400 to-red-500 border-red-700' },
+                { id: 'lkpd', title: 'LKPD', sub: 'Lembar Kerja Siswa', icon: '📝', color: 'from-purple-400 to-violet-500 border-violet-700' },
+                { id: 'evaluasi', title: 'EVALUASI', sub: 'Kuis & Sertifikat', icon: '🏆', color: 'from-pink-400 to-rose-500 border-rose-700' },
+                { id: 'pengembang', title: 'PENGEMBANG', sub: 'Profil Guru', icon: '👩‍🏫', color: 'from-teal-400 to-cyan-500 border-cyan-700' },
+                { id: 'settings', title: 'PENGATURAN SUARA', sub: 'Musik & Narasi', icon: '🔊', color: 'from-indigo-400 to-indigo-600 border-indigo-800' }
+            ];
+
+            container.innerHTML = `
+                <div class="page-transition max-w-5xl w-full">
+                    <div class="bg-white/90 backdrop-blur-md rounded-3xl border-4 border-sky-300 p-4 md:p-6 mb-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
+                        <div class="flex items-center gap-4">
+                            <div class="text-5xl animate-bounce">👋</div>
+                            <div>
+                                <h2 class="text-2xl md:text-3xl font-extrabold text-sky-700">Selamat Belajar, ${appState.studentName}!</h2>
+                                <p class="text-slate-600 font-bold text-base md:text-lg">Pilih salah satu menu petualangan di bawah ini:</p>
+                            </div>
+                        </div>
+                        <span class="bg-amber-200 text-amber-900 font-extrabold px-4 py-2 rounded-2xl border-2 border-amber-400">
+                            ⭐ Aku Anak Jujur!
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                        ${menus.map(m => `
+                            <button onclick="navigateTo('${m.id}')" class="btn-kid bg-gradient-to-b ${m.color} ${m.id === 'praktikum' ? 'text-amber-950' : 'text-white'} rounded-3xl border-4 p-5 flex flex-col items-center justify-center text-center group">
+                                <span class="text-5xl md:text-6xl mb-3 transform group-hover:scale-110 transition-transform">${m.icon}</span>
+                                <span class="text-lg md:text-xl font-extrabold tracking-wide leading-tight">${m.title}</span>
+                                <span class="text-xs md:text-sm font-bold opacity-90 mt-1">${m.sub}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- E. MENU MATERI ("MENGENAL KEJUJURAN") --- */
+        function renderMateri(container) {
+            const slide = MATERI_SLIDES[appState.materiStep];
+            speak(slide.narration);
+
+            let contentHTML = '';
+            if (slide.text) {
+                contentHTML = `
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-sky-200 shadow-inner my-4">
+                        <p class="text-2xl md:text-3xl font-bold text-slate-700 leading-relaxed">${slide.text}</p>
+                    </div>
+                `;
+            } else if (slide.list) {
+                contentHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4 text-left">
+                        ${slide.list.map(item => `
+                            <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex items-center gap-3">
+                                <span class="text-3xl">${item.icon}</span>
+                                <span class="text-lg md:text-xl font-bold text-slate-700">${item.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="page-transition max-w-4xl w-full ${slide.color} rounded-[2.5rem] border-8 p-6 md:p-8 shadow-2xl text-center">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="bg-white px-4 py-1.5 rounded-full font-extrabold text-sky-700 border-2 border-sky-300">
+                            📖 MATERI: MENGENAL KEJUJURAN
+                        </span>
+                        <span class="bg-amber-300 px-4 py-1.5 rounded-full font-extrabold text-amber-950">
+                            Halaman ${appState.materiStep + 1} dari ${MATERI_SLIDES.length}
+                        </span>
+                    </div>
+
+                    <div class="text-5xl md:text-6xl my-2 animate-bounce-slow">${slide.illustration}</div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-2">${slide.title}</h2>
+                    
+                    ${contentHTML}
+
+                    <!-- Navigasi Slide Materi -->
+                    <div class="flex items-center justify-between gap-4 mt-6">
+                        <button onclick="changeMateriStep(-1)" ${appState.materiStep === 0 ? 'disabled class="opacity-40 cursor-not-allowed bg-slate-300 text-slate-600 px-6 py-3 rounded-2xl font-bold text-xl"' : 'class="btn-kid bg-sky-500 hover:bg-sky-600 text-white px-6 py-3 rounded-2xl font-extrabold text-xl border-4 border-sky-700"'}>
+                            ⬅️ Sebelumnya
+                        </button>
+
+                        ${appState.materiStep < MATERI_SLIDES.length - 1 ? `
+                            <button onclick="changeMateriStep(1)" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-2xl font-extrabold text-xl border-4 border-emerald-700">
+                                Lanjut ➡️
+                            </button>
+                        ` : `
+                            <button onclick="navigateTo('simulasi')" class="btn-kid bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-2xl font-extrabold text-xl border-4 border-orange-700">
+                                Ke Simulasi 🎭
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeMateriStep(delta) {
+            playSFX('click');
+            appState.materiStep = Math.max(0, Math.min(MATERI_SLIDES.length - 1, appState.materiStep + delta));
+            renderMateri(document.getElementById('main-container'));
+        }
+
+        /* --- F. MENU SIMULASI CERITA INTERAKTIF --- */
+        function renderSimulasi(container) {
+            const scene = SIMULASI_SCENES[appState.simulasiStep];
+            if (appState.simulasiChoice === null) {
+                speak(scene.narration);
+            }
+
+            container.innerHTML = `
+                <div class="page-transition max-w-3xl w-full bg-white rounded-[2.5rem] border-8 border-emerald-400 p-6 md:p-8 shadow-2xl text-center">
+                    <span class="bg-emerald-100 text-emerald-800 font-extrabold px-4 py-1.5 rounded-full border-2 border-emerald-300">
+                        🎭 SIMULASI CERITA (${appState.simulasiStep + 1}/${SIMULASI_SCENES.length})
+                    </span>
+
+                    <div class="text-6xl my-4 animate-float">${scene.sceneIcon}</div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-700 mb-3">${scene.title}</h2>
+                    
+                    <div class="${scene.bg} p-5 rounded-3xl border-2 border-slate-200 mb-5">
+                        <p class="text-xl md:text-2xl font-bold text-slate-700 leading-relaxed mb-3">${scene.story}</p>
+                        <p class="text-xl font-extrabold text-orange-600">❓ ${scene.question}</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${scene.options.map((opt, idx) => `
+                            <button onclick="chooseSimulasi(${idx})" class="btn-kid w-full text-left p-4 md:p-5 rounded-2xl border-4 font-bold text-lg md:text-xl flex items-center gap-4
+                                ${appState.simulasiChoice === idx 
+                                    ? (opt.isGood ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-rose-100 border-rose-500 text-rose-900') 
+                                    : 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-slate-800'}">
+                                <span class="text-3xl">${opt.icon}</span>
+                                <span>${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    ${appState.simulasiChoice !== null ? `
+                        <div class="mt-6 p-5 rounded-3xl border-4 ${scene.options[appState.simulasiChoice].isGood ? 'bg-emerald-50 border-emerald-400 text-emerald-800' : 'bg-amber-50 border-amber-400 text-amber-900'}">
+                            <p class="text-xl font-extrabold mb-3">${scene.options[appState.simulasiChoice].feedback}</p>
+                            ${scene.options[appState.simulasiChoice].isGood ? `
+                                <button onclick="nextSimulasi()" class="btn-kid bg-emerald-500 text-white px-6 py-3 rounded-2xl font-extrabold text-lg border-2 border-emerald-700">
+                                    ${appState.simulasiStep < SIMULASI_SCENES.length - 1 ? 'Cerita Berikutnya ➡️' : 'Lanjut ke Praktikum ⚖️'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function chooseSimulasi(idx) {
+            const scene = SIMULASI_SCENES[appState.simulasiStep];
+            appState.simulasiChoice = idx;
+            const chosen = scene.options[idx];
+            if (chosen.isGood) {
+                playSFX('correct');
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+            } else {
+                playSFX('wrong');
+            }
+            speak(chosen.feedback);
+            renderSimulasi(document.getElementById('main-container'));
+        }
+
+        function nextSimulasi() {
+            playSFX('click');
+            if (appState.simulasiStep < SIMULASI_SCENES.length - 1) {
+                appState.simulasiStep++;
+                appState.simulasiChoice = null;
+                renderSimulasi(document.getElementById('main-container'));
+            } else {
+                navigateTo('praktikum');
+            }
+        }
+
+        /* --- G. MENU PRAKTIKUM (PILAH PERILAKU JUJUR VS TIDAK JUJUR) --- */
+        function renderPraktikum(container) {
+            if (appState.praktikumIndex >= PRAKTIKUM_ITEMS.length) {
+                playSFX('fanfare');
+                confetti({ particleCount: 80, spread: 70 });
+                speak(`Selamat ${appState.studentName}! Kamu berhasil menyelesaikan praktikum membedakan sikap jujur dan tidak jujur!`);
+                container.innerHTML = `
+                    <div class="page-transition max-w-2xl w-full bg-white rounded-[2.5rem] border-8 border-amber-400 p-8 text-center shadow-2xl">
+                        <div class="text-7xl mb-4 animate-bounce">🌟</div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-amber-600 mb-3">Praktikum Selesai!</h2>
+                        <p class="text-xl font-bold text-slate-700 mb-6">Hebat! Kamu sudah bisa membedakan mana perilaku jujur dan tidak jujur.</p>
+                        <button onclick="navigateTo('game')" class="btn-kid bg-orange-500 text-white text-2xl font-extrabold px-8 py-4 rounded-2xl border-4 border-orange-700">
+                            Ayo Main Game! 🎮
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const item = PRAKTIKUM_ITEMS[appState.praktikumIndex];
+            speak(item.situation + " Apakah ini sikap jujur atau tidak jujur?");
+
+            container.innerHTML = `
+                <div class="page-transition max-w-3xl w-full bg-white rounded-[2.5rem] border-8 border-amber-400 p-6 md:p-8 shadow-2xl text-center">
+                    <span class="bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-full border-2 border-amber-300">
+                        ⚖️ PRAKTIKUM SIKAP (${appState.praktikumIndex + 1}/${PRAKTIKUM_ITEMS.length})
+                    </span>
+
+                    <div class="text-6xl my-5 animate-bounce-slow">${item.icon}</div>
+                    <div class="bg-amber-50 p-6 rounded-3xl border-4 border-amber-200 mb-6">
+                        <p class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-relaxed">"${item.situation}"</p>
+                    </div>
+
+                    <p class="text-xl font-bold text-slate-600 mb-4">Termasuk sikap apakah tindakan di atas?</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="answerPraktikum(true)" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white text-2xl font-extrabold py-5 rounded-3xl border-4 border-emerald-700 flex items-center justify-center gap-3">
+                            <span>✅</span> JUJUR
+                        </button>
+                        <button onclick="answerPraktikum(false)" class="btn-kid bg-rose-500 hover:bg-rose-600 text-white text-2xl font-extrabold py-5 rounded-3xl border-4 border-rose-700 flex items-center justify-center gap-3">
+                            <span>❌</span> TIDAK JUJUR
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerPraktikum(choice) {
+            const item = PRAKTIKUM_ITEMS[appState.praktikumIndex];
+            if (choice === item.isJujur) {
+                playSFX('correct');
+                appState.praktikumScore++;
+                showToast(item.explain, "🎉");
+                speak(item.explain);
+                setTimeout(() => {
+                    appState.praktikumIndex++;
+                    renderPraktikum(document.getElementById('main-container'));
+                }, 2200);
+            } else {
+                playSFX('wrong');
+                showToast("Kurang tepat, coba perhatikan lagi ceritanya ya!", "🤔");
+                speak("Kurang tepat, coba perhatikan lagi ceritanya ya!");
+            }
+        }
+
+        /* --- H. MENU GAME EDUKASI ("TANGKAP BINTANG KEJUJURAN") --- */
+        let gameAnimId = null;
+        let gameState = {
+            score: 0,
+            lives: 3,
+            playerX: 50, // persentase 0 - 100
+            items: [],
+            running: false
+        };
+
+        function stopGameLoop() {
+            gameState.running = false;
+            if (gameAnimId) cancelAnimationFrame(gameAnimId);
+        }
+
+        function renderGame(container) {
+            speak("Ayo bermain tangkap perilaku jujur! Gerakkan keranjang anak hebat untuk menangkap hal-hal jujur seperti mengembalikan dompet dan berkata benar. Hindari menyontek dan berbohong!");
+            
+            container.innerHTML = `
+                <div class="page-transition max-w-3xl w-full bg-white rounded-[2.5rem] border-8 border-orange-400 p-4 md:p-6 shadow-2xl text-center">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="bg-orange-100 text-orange-800 font-extrabold px-4 py-1 rounded-full border-2 border-orange-300">
+                            🎮 GAME TANGKAP KEJUJURAN
+                        </span>
+                        <div class="flex gap-3 font-extrabold text-lg">
+                            <span class="bg-amber-200 px-3 py-1 rounded-xl text-amber-900">⭐ Skor: <span id="game-score">0</span></span>
+                            <span class="bg-rose-100 px-3 py-1 rounded-xl text-rose-700">❤️ Nyawa: <span id="game-lives">3</span></span>
+                        </div>
+                    </div>
+
+                    <p class="text-sm md:text-base font-bold text-slate-600 mb-2">
+                        Tangkap: <span class="text-emerald-600">👛 Dompet Teman, 📝 Nilai Jujur, 💖 Kata Benar</span> | Hindari: <span class="text-rose-600">🤥 Bohong, 👀 Menyontek</span>
+                    </p>
+
+                    <!-- Area Kanvas Game Responsif -->
+                    <div id="game-wrapper" class="relative w-full h-80 md:h-96 bg-gradient-to-b from-sky-200 to-emerald-100 rounded-3xl border-4 border-sky-400 overflow-hidden touch-none">
+                        <canvas id="game-canvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Overlay Mulai / Game Over -->
+                        <div id="game-overlay" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-white">
+                            <div class="text-6xl mb-2">🧺✨</div>
+                            <h3 id="game-overlay-title" class="text-3xl font-extrabold mb-2">Siap Bermain?</h3>
+                            <p id="game-overlay-desc" class="text-lg font-semibold mb-5">Geser layar atau gunakan tombol panah di bawah!</p>
+                            <button onclick="startMiniGame()" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white text-2xl font-extrabold px-8 py-3 rounded-2xl border-4 border-emerald-700">
+                                ▶️ MULAI MAIN
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kontrol Sentuh Besar untuk HP/Tablet -->
+                    <div class="flex justify-center gap-6 mt-4">
+                        <button onpointerdown="movePlayer(-12)" class="btn-kid bg-sky-500 text-white text-3xl font-extrabold px-8 py-3 rounded-2xl border-4 border-sky-700">
+                            ⬅️ KIRI
+                        </button>
+                        <button onpointerdown="movePlayer(12)" class="btn-kid bg-sky-500 text-white text-3xl font-extrabold px-8 py-3 rounded-2xl border-4 border-sky-700">
+                            KANAN ➡️
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            setupGameControls();
+        }
+
+        function setupGameControls() {
+            const canvas = document.getElementById('game-canvas');
+            if (!canvas) return;
+
+            const handleMove = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                const relX = ((clientX - rect.left) / rect.width) * 100;
+                gameState.playerX = Math.max(10, Math.min(90, relX));
+            };
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (gameState.running) handleMove(e.clientX);
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                if (gameState.running && e.touches.length > 0) {
+                    handleMove(e.touches[0].clientX);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!gameState.running) return;
+            if (e.key === 'ArrowLeft') movePlayer(-8);
+            if (e.key === 'ArrowRight') movePlayer(8);
+        });
+
+        function movePlayer(delta) {
+            playSFX('click');
+            gameState.playerX = Math.max(10, Math.min(90, gameState.playerX + delta));
+        }
+
+        function startMiniGame() {
+            playSFX('fanfare');
+            document.getElementById('game-overlay').classList.add('hidden');
+            gameState.score = 0;
+            gameState.lives = 3;
+            gameState.items = [];
+            gameState.running = true;
+            updateGameHUD();
+
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const goodItems = [
+                { emoji: '👛', label: 'Kembalikan', good: true },
+                { emoji: '💖', label: 'Jujur', good: true },
+                { emoji: '⭐', label: 'Amanah', good: true }
+            ];
+            const badItems = [
+                { emoji: '🤥', label: 'Bohong', good: false },
+                { emoji: '👀', label: 'Nyontek', good: false }
+            ];
+
+            let lastSpawn = 0;
+
+            function loop(timestamp) {
+                if (!gameState.running) return;
+
+                // Resize dinamis
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Spawn item baru setiap 1.2 detik
+                if (timestamp - lastSpawn > 1200) {
+                    lastSpawn = timestamp;
+                    const isGood = Math.random() > 0.35;
+                    const pool = isGood ? goodItems : badItems;
+                    const chosen = pool[Math.floor(Math.random() * pool.length)];
+                    gameState.items.push({
+                        x: 10 + Math.random() * 80,
+                        y: -30,
+                        speed: 2.2 + Math.random() * 1.5,
+                        ...chosen
+                    });
+                }
+
+                // Gambar Pemain (Anak SD & Keranjang)
+                const px = (gameState.playerX / 100) * canvas.width;
+                const py = canvas.height - 45;
+                ctx.font = "44px Fredoka";
+                ctx.textAlign = "center";
+                ctx.fillText("🧺", px, py);
+                ctx.font = "bold 14px Fredoka";
+                ctx.fillStyle = "#0369a1";
+                ctx.fillText("Anak Jujur", px, py + 24);
+
+                // Update & Gambar Item Jatuh
+                for (let i = gameState.items.length - 1; i >= 0; i--) {
+                    const it = gameState.items[i];
+                    it.y += it.speed;
+                    const ix = (it.x / 100) * canvas.width;
+
+                    ctx.font = "36px Fredoka";
+                    ctx.fillText(it.emoji, ix, it.y);
+                    ctx.font = "bold 13px Fredoka";
+                    ctx.fillStyle = it.good ? "#047857" : "#be123c";
+                    ctx.fillText(it.label, ix, it.y + 18);
+
+                    // Deteksi Tabrakan dengan Keranjang
+                    if (Math.abs(ix - px) < 42 && Math.abs(it.y - py) < 35) {
+                        if (it.good) {
+                            playSFX('correct');
+                            gameState.score += 10;
+                        } else {
+                            playSFX('wrong');
+                            gameState.lives -= 1;
+                        }
+                        gameState.items.splice(i, 1);
+                        updateGameHUD();
+
+                        if (gameState.lives <= 0) {
+                            endMiniGame();
+                            return;
+                        }
+                        continue;
+                    }
+
+                    if (it.y > canvas.height + 30) {
+                        gameState.items.splice(i, 1);
+                    }
+                }
+
+                gameAnimId = requestAnimationFrame(loop);
+            }
+
+            gameAnimId = requestAnimationFrame(loop);
+        }
+
+        function updateGameHUD() {
+            const s = document.getElementById('game-score');
+            const l = document.getElementById('game-lives');
+            if (s) s.innerText = gameState.score;
+            if (l) l.innerText = '❤️'.repeat(Math.max(0, gameState.lives)) || '0';
+        }
+
+        function endMiniGame() {
+            stopGameLoop();
+            playSFX('fanfare');
+            const overlay = document.getElementById('game-overlay');
+            document.getElementById('game-overlay-title').innerText = `Hebat! Skor Kamu: ${gameState.score}`;
+            document.getElementById('game-overlay-desc').innerText = "Kamu sudah berusaha menangkap perilaku jujur!";
+            overlay.classList.remove('hidden');
+            speak(`Permainan selesai! Skor kamu ${gameState.score}. Hebat sekali!`);
+        }
+
+        /* --- I. MENU LKPD INTERAKTIF --- */
+        function renderLKPD(container) {
+            speak("Ayo kerjakan Lembar Kerja Peserta Didik! Beri tanda centang pada perilaku jujur, dan tuliskan pengalaman jujurmu.");
+
+            const checklistItems = [
+                { id: 1, text: "Mengembalikan uang jajan yang berlebih kepada Ibu.", shouldCheck: true },
+                { id: 2, text: "Menyontek jawaban teman saat ulangan.", shouldCheck: false },
+                { id: 3, text: "Mengakui kesalahan jika menjatuhkan buku teman.", shouldCheck: true },
+                { id: 4, text: "Berbohong kepada guru karena terlambat datang.", shouldCheck: false }
+            ];
+
+            container.innerHTML = `
+                <div class="page-transition max-w-3xl w-full bg-white rounded-[2.5rem] border-8 border-purple-400 p-6 md:p-8 shadow-2xl">
+                    <div class="text-center mb-5">
+                        <span class="bg-purple-100 text-purple-800 font-extrabold px-4 py-1.5 rounded-full border-2 border-purple-300">
+                            📝 LKPD INTERAKTIF SISWA
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-purple-700 mt-2">Aku Bisa Bersikap Jujur</h2>
+                        <p class="text-slate-600 font-bold">Nama: ${appState.studentName} • ${appState.studentClass}</p>
+                    </div>
+
+                    <div class="bg-purple-50 p-5 rounded-3xl border-2 border-purple-200 mb-5">
+                        <h3 class="text-xl font-extrabold text-purple-900 mb-3">1. Klik kotak di samping perilaku yang JUJUR:</h3>
+                        <div class="space-y-3">
+                            ${checklistItems.map(item => `
+                                <label class="flex items-center gap-4 bg-white p-4 rounded-2xl border-2 border-purple-200 cursor-pointer hover:bg-purple-100/50">
+                                    <input type="checkbox" id="lkpd-chk-${item.id}" class="w-7 h-7 accent-purple-600 rounded-lg">
+                                    <span class="text-lg font-bold text-slate-700">${item.text}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 p-5 rounded-3xl border-2 border-amber-200 mb-6">
+                        <h3 class="text-xl font-extrabold text-amber-900 mb-2">2. Ceritakan singkat perilaku jujur yang pernah kamu lakukan:</h3>
+                        <textarea id="lkpd-story" rows="2" placeholder="Contoh: Saya mengembalikan pensil teman yang jatuh..." 
+                            class="w-full p-4 rounded-2xl border-2 border-amber-300 font-bold text-lg focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+
+                    <button onclick="checkLKPD()" class="btn-kid w-full bg-purple-500 hover:bg-purple-600 text-white text-2xl font-extrabold py-4 rounded-2xl border-4 border-purple-700">
+                        ✅ PERIKSA & SIMPAN LKPD
+                    </button>
+                </div>
+            `;
+        }
+
+        function checkLKPD() {
+            const c1 = document.getElementById('lkpd-chk-1').checked;
+            const c2 = document.getElementById('lkpd-chk-2').checked;
+            const c3 = document.getElementById('lkpd-chk-3').checked;
+            const c4 = document.getElementById('lkpd-chk-4').checked;
+            const story = document.getElementById('lkpd-story').value.trim();
+
+            if (c1 && !c2 && c3 && !c4 && story.length > 3) {
+                playSFX('fanfare');
+                confetti({ particleCount: 70, spread: 60 });
+                showToast("Luar Biasa! LKPD kamu benar semua dan tersimpan!", "🌟");
+                speak("Luar biasa! Lembar kerja kamu benar semua dan sudah tersimpan. Kamu memang anak jujur yang hebat!");
+            } else {
+                playSFX('wrong');
+                showToast("Ayo periksa lagi centangnya (pilih yang jujur saja) dan isi ceritamu ya!", "✏️");
+                speak("Ayo periksa lagi centangnya, pilih perilaku yang jujur saja, dan tuliskan cerita singkatmu ya!");
+            }
+        }
+
+        /* --- J. MENU EVALUASI (KUIS + SERTIFIKAT PENGHARGAAN) --- */
+        function renderEvaluasi(container) {
+            if (appState.evalFinished) {
+                const finalScore = Math.round((appState.evalScore / EVALUASI_QUESTIONS.length) * 100);
+                playSFX('fanfare');
+                confetti({ particleCount: 100, spread: 80 });
+                speak(`Selamat ${appState.studentName}! Nilai evaluasi kamu adalah ${finalScore}. Kamu mendapatkan sertifikat Anak Jujur Anak Hebat!`);
+
+                container.innerHTML = `
+                    <div class="page-transition max-w-3xl w-full bg-gradient-to-br from-amber-100 via-white to-sky-100 rounded-[2.5rem] border-8 border-amber-400 p-6 md:p-10 shadow-2xl text-center relative">
+                        <div class="border-4 border-dashed border-amber-500 rounded-3xl p-6 bg-white/80">
+                            <div class="text-6xl mb-2">🏆🏅</div>
+                            <h2 class="text-2xl md:text-3xl font-extrabold text-amber-600 uppercase tracking-wider">Sertifikat Penghargaan</h2>
+                            <p class="text-lg font-bold text-slate-600 mt-2">Diberikan dengan bangga kepada:</p>
+                            
+                            <div class="my-4 py-3 px-6 bg-sky-100 rounded-2xl inline-block border-2 border-sky-300">
+                                <span class="text-3xl md:text-4xl font-extrabold text-sky-800">${appState.studentName}</span>
+                                <p class="text-base font-bold text-sky-600">${appState.studentClass} • UPTD SDN 1 Bulok</p>
+                            </div>
+
+                            <p class="text-xl font-bold text-slate-700 max-w-xl mx-auto leading-relaxed">
+                                Telah menyelesaikan pembelajaran Pendidikan Antikorupsi topik <strong class="text-emerald-600">"Perilaku Jujur"</strong> dengan predikat:
+                            </p>
+                            <div class="text-3xl font-extrabold text-orange-500 my-3">
+                                ⭐ ANAK JUJUR, ANAK HEBAT! (Nilai: ${finalScore}) ⭐
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-sm md:text-base font-bold text-slate-600 px-4">
+                                <span>Guru Kelas II</span>
+                                <span>Hayani, S.Pd.</span>
+                            </div>
+                        </div>
+
+                        <button onclick="navigateTo('menu')" class="btn-kid mt-6 bg-sky-500 text-white text-xl font-extrabold px-8 py-3 rounded-2xl border-4 border-sky-700">
+                            🏠 Kembali ke Menu Utama
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const qData = EVALUASI_QUESTIONS[appState.evalIndex];
+            speak(`Soal nomor ${appState.evalIndex + 1}. ${qData.q}`);
+
+            container.innerHTML = `
+                <div class="page-transition max-w-3xl w-full bg-white rounded-[2.5rem] border-8 border-pink-400 p-6 md:p-8 shadow-2xl text-center">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="bg-pink-100 text-pink-800 font-extrabold px-4 py-1.5 rounded-full border-2 border-pink-300">
+                            🏆 EVALUASI BELAJAR
+                        </span>
+                        <span class="bg-sky-100 text-sky-800 font-extrabold px-4 py-1.5 rounded-full">
+                            Soal ${appState.evalIndex + 1} dari ${EVALUASI_QUESTIONS.length}
+                        </span>
+                    </div>
+
+                    <div class="bg-pink-50 p-6 rounded-3xl border-4 border-pink-200 my-5">
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-relaxed">${qData.q}</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${qData.options.map((opt, idx) => `
+                            <button onclick="answerEvaluasi(${idx})" class="btn-kid w-full bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 text-slate-800 font-extrabold text-xl md:text-2xl p-4 rounded-2xl flex items-center gap-4">
+                                <span class="w-10 h-10 rounded-full bg-sky-500 text-white flex items-center justify-center shrink-0">
+                                    ${['A', 'B', 'C'][idx]}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerEvaluasi(idx) {
+            const qData = EVALUASI_QUESTIONS[appState.evalIndex];
+            if (idx === qData.answer) {
+                playSFX('correct');
+                appState.evalScore++;
+                showToast("Jawaban Benar! Hebat!", "⭐");
+            } else {
+                playSFX('wrong');
+                showToast("Jawaban dicatat! Tetap semangat!", "💪");
+            }
+
+            if (appState.evalIndex < EVALUASI_QUESTIONS.length - 1) {
+                appState.evalIndex++;
+            } else {
+                appState.evalFinished = true;
+            }
+            renderEvaluasi(document.getElementById('main-container'));
+        }
+
+        /* --- K. MENU PENGEMBANG --- */
+        function renderPengembang(container) {
+            speak("Media Pembelajaran Interaktif Jujur Itu Hebat dikembangkan oleh Ibu Hayani, S.Pd. dari UPTD SDN 1 Bulok untuk siswa kelas 2 Sekolah Dasar.");
+            container.innerHTML = `
+                <div class="page-transition max-w-2xl w-full bg-white rounded-[2.5rem] border-8 border-teal-400 p-6 md:p-8 shadow-2xl text-center">
+                    <span class="bg-teal-100 text-teal-800 font-extrabold px-4 py-1.5 rounded-full border-2 border-teal-300">
+                        👩‍🏫 PROFIL PENGEMBANG MEDIA
+                    </span>
+
+                    <div class="w-32 h-32 mx-auto my-5 rounded-full bg-gradient-to-tr from-teal-400 to-sky-400 p-2 shadow-lg flex items-center justify-center text-6xl">
+                        👩‍🏫
+                    </div>
+
+                    <h2 class="text-3xl font-extrabold text-teal-700">Hayani, S.Pd.</h2>
+                    <p class="text-xl font-bold text-slate-600 mb-6">UPTD SDN 1 Bulok</p>
+
+                    <div class="bg-teal-50 rounded-3xl p-5 border-2 border-teal-200 text-left space-y-2 text-lg font-bold text-slate-700">
+                        <p>📚 <strong>Mata Pelajaran:</strong> Pendidikan Antikorupsi</p>
+                        <p>🎯 <strong>Sasaran:</strong> Peserta Didik Kelas II SD (Fase A)</p>
+                        <p>🌟 <strong>Materi Pokok:</strong> Perilaku Jujur</p>
+                        <p>💡 <strong>Tujuan:</strong> Menanamkan nilai kejujuran sejak dini melalui media interaktif yang menyenangkan.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- L. MENU PENGATURAN SUARA --- */
+        function renderSettings(container) {
+            speak("Ini adalah halaman pengaturan suara. Kamu bisa menyalakan atau mematikan musik dan suara pemandu.");
+            container.innerHTML = `
+                <div class="page-transition max-w-xl w-full bg-white rounded-[2.5rem] border-8 border-indigo-400 p-6 md:p-8 shadow-2xl text-center">
+                    <div class="text-6xl mb-2">🔊</div>
+                    <h2 class="text-3xl font-extrabold text-indigo-700 mb-6">Pengaturan Suara</h2>
+
+                    <div class="space-y-4 text-left">
+                        <div class="flex items-center justify-between bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200">
+                            <span class="text-xl font-extrabold text-slate-800">🎵 Musik Latar Ceria</span>
+                            <button onclick="toggleAudioSetting('bgm')" class="btn-kid px-6 py-2 rounded-xl font-extrabold text-white ${appState.bgmEnabled ? 'bg-emerald-500' : 'bg-slate-400'}">
+                                ${appState.bgmEnabled ? 'NYALA' : 'MATI'}
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200">
+                            <span class="text-xl font-extrabold text-slate-800">🗣️ Narasi Suara Pemandu</span>
+                            <button onclick="toggleAudioSetting('voice')" class="btn-kid px-6 py-2 rounded-xl font-extrabold text-white ${appState.voiceEnabled ? 'bg-emerald-500' : 'bg-slate-400'}">
+                                ${appState.voiceEnabled ? 'NYALA' : 'MATI'}
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200">
+                            <span class="text-xl font-extrabold text-slate-800">🔔 Efek Suara Tombol</span>
+                            <button onclick="toggleAudioSetting('sfx')" class="btn-kid px-6 py-2 rounded-xl font-extrabold text-white ${appState.soundEnabled ? 'bg-emerald-500' : 'bg-slate-400'}">
+                                ${appState.soundEnabled ? 'NYALA' : 'MATI'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="navigateTo('menu')" class="btn-kid mt-8 w-full bg-indigo-500 text-white text-xl font-extrabold py-4 rounded-2xl border-4 border-indigo-700">
+                        ✅ SIMPAN & KEMBALI
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleAudioSetting(type) {
+            if (type === 'bgm') {
+                appState.bgmEnabled = !appState.bgmEnabled;
+                if (appState.bgmEnabled) startBGM();
+            } else if (type === 'voice') {
+                appState.voiceEnabled = !appState.voiceEnabled;
+                if (!appState.voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            } else if (type === 'sfx') {
+                appState.soundEnabled = !appState.soundEnabled;
+            }
+            playSFX('click');
+            renderSettings(document.getElementById('main-container'));
+        }
+
+        // Inisialisasi Awal saat halaman dimuat
+        window.onload = function() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            renderPage();
+        };
+    </script>
+</body>
+</html>
